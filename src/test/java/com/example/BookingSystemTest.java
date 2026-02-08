@@ -90,6 +90,21 @@ class BookingSystemTest {
         //Execution
         Assertions.assertThrows(IllegalArgumentException.class, () ->bookingSystem.bookRoom("101", LocalDateTime.now().minusHours(1), LocalDateTime.now().plusHours(1)));
     }
+    @Test
+    void bookingSystemTestUnhappyCaseEndtimeIsBeforeStartTime()
+    {
+        //Preconditions
+        room = new Room("101", "101");
+
+        Mockito.when(timeProvider.getCurrentTime()).thenReturn(LocalDateTime.now());
+
+
+        bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+
+        //Execution
+        Assertions.assertThrows(IllegalArgumentException.class, () ->bookingSystem.bookRoom("101", LocalDateTime.now().plusHours(2), LocalDateTime.now().plusHours(1)));
+    }
+
 
 
 }
