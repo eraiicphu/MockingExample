@@ -223,4 +223,28 @@ class BookingSystemTest {
         Assertions.assertTrue(result.contains(availableRoom));
         Assertions.assertFalse(result.contains(unavailableRoom));
     }
+    @Test
+    void cancelBooking_bookingIdIsNull_throwsException() {
+
+        try {
+            BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.cancelBooking(null);
+        }catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Boknings-id kan inte vara null");
+        }
+    }
+    @Test
+    void cancelBooking_bookingNotFound_returnsFalse() {
+
+        Room room = Mockito.mock(Room.class);
+        Mockito.when(room.hasBooking("1")).thenReturn(false);
+        Mockito.when(roomRepository.findAll()).thenReturn(List.of(room));
+
+        BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+
+        boolean result = bookingSystem.cancelBooking("1");
+        
+        Assertions.assertFalse(result);
+    }
+
 }
