@@ -11,4 +11,8 @@ public class ShoppingCart {
         return true;
     }
 
+    public boolean removeItem(String name) {
+        return items.remove(name);
+    }
+
 }
