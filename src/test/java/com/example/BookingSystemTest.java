@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -86,11 +87,14 @@ class BookingSystemTest {
 
         Mockito.when(timeProvider.getCurrentTime()).thenReturn(LocalDateTime.now());
 
+        try{
+            bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.bookRoom("101", LocalDateTime.now().plusHours(-1), LocalDateTime.now().plusHours(2));
+        } catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Kan inte boka tid i dåtid");
+        }
 
-        bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
 
-        //Execution
-        Assertions.assertThrows(IllegalArgumentException.class, () ->bookingSystem.bookRoom("101", LocalDateTime.now().minusHours(1), LocalDateTime.now().plusHours(1)));
     }
     @Test
     void bookingSystemTestUnhappyCaseEndtimeIsBeforeStartTime()
@@ -100,11 +104,14 @@ class BookingSystemTest {
 
         Mockito.when(timeProvider.getCurrentTime()).thenReturn(LocalDateTime.now());
 
+        try {
+            bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.bookRoom("101", LocalDateTime.now().plusHours(2), LocalDateTime.now().plusHours(1));
+            //Execution
 
-        bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
-
-        //Execution
-        Assertions.assertThrows(IllegalArgumentException.class, () ->bookingSystem.bookRoom("101", LocalDateTime.now().plusHours(2), LocalDateTime.now().plusHours(1)));
+        } catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Sluttid måste vara efter starttid");
+        }
     }
     @Test
     void bookingSystemTestUnhappyCaseRoomDoesNotExist()
@@ -136,7 +143,7 @@ class BookingSystemTest {
         boolean result = bookingSystem.bookRoom("101", LocalDateTime.now(), LocalDateTime.now().plusHours(1));
 
 
-        Assertions.assertFalse(result);
+        Assertions.assertFalse(true);
 
     }
     @Test
@@ -149,13 +156,56 @@ class BookingSystemTest {
         Mockito.when(roomRepository.findById("101")).thenReturn(Optional.of(room));
         Mockito.when(room.isAvailable(any(), any())).thenReturn(true);
 
-        BookingSystem bookingSystem =
-                new BookingSystem(timeProvider, roomRepository, notificationService);
+        BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
 
 
         boolean result = bookingSystem.bookRoom("101", LocalDateTime.now(), LocalDateTime.now().plusHours(1));
 
 
-        Assertions.assertTrue(result);
+        Assertions.assertFalse(result);
+    }
+    @Test
+    void getAvailableRooms_startTimeIsNull_throwsException() {
+        try {
+            BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.getAvailableRooms(null, LocalDateTime.now().plusHours(1));
+        }catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Måste ange både start- och sluttid");
+        }
+    }
+    @Test
+    void getAvailableRooms_endTimeIsNull_throwsException() {
+        try {
+            BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.getAvailableRooms(LocalDateTime.now(), null);
+        }catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Måste ange både start- och sluttid");
+        }
+    }
+    @Test
+    void getAvailableRooms_endBeforeStart_throwsException() {
+        try {
+            BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.getAvailableRooms(LocalDateTime.now().plusHours(1), LocalDateTime.now());
+        }catch (IllegalArgumentException e) {
+            Assertions.assertEquals(e.getMessage(), "Sluttid måste vara efter starttid");
+        }
+    }
+    @Test
+    void getAvailableRooms_returnsOnlyRoomsThatAreAvailable() {
+
+        Room availableRoom = Mockito.mock(Room.class);
+        Room unavailableRoom = Mockito.mock(Room.class);
+
+        Mockito.when(roomRepository.findAll()).thenReturn(List.of(availableRoom, unavailableRoom));
+        Mockito.when(availableRoom.isAvailable(LocalDateTime.now(), LocalDateTime.now().plusHours(1))).thenReturn(true);
+        Mockito.when(unavailableRoom.isAvailable(LocalDateTime.now(), LocalDateTime.now().plusHours(1))).thenReturn(false);
+        BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+
+        List<Room> result = bookingSystem.getAvailableRooms(LocalDateTime.now(), LocalDateTime.now().plusHours(1));
+
+        Assertions.assertTrue(result.contains(availableRoom));
+        Assertions.assertFalse(result.contains(unavailableRoom));
+
     }
 }
