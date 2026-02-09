@@ -23,5 +23,14 @@ class ShoppingCartTest {
 
         assertTrue(result);
     }
+    @Test
+    void getTotalPrice_returnsSumOfPrices() {
+        ShoppingCart cart = new ShoppingCart();
+
+        cart.addItem("T-Shirt", 129.0, 2);
+        cart.addItem("Jeans", 299, 1);
+
+        assertEquals(557, cart.getTotalPrice());
+    }
 
 }
