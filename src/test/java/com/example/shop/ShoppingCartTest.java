@@ -42,5 +42,13 @@ class ShoppingCartTest {
         assertTrue(result);
         assertEquals(387.0, cart.getTotalPrice());
     }
+    @Test
+    void applyDiscount_returnsTrue_andReducesTotal() {
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("T-Shirt", 100.0, 1);
+        boolean result = cart.applyDiscount(0.3);
+        assertTrue(result);
+        assertEquals(70.0, cart.getTotalPrice());
+    }
 
 }
