@@ -17,7 +17,7 @@ class ShoppingCartTest {
     @Test
     void removeItem_returnsTrue_whenItemExists() {
         ShoppingCart cart = new ShoppingCart();
-        cart.addItem("T-Shirt", 129.0, 1);
+        cart.addItem("T-Shirt", 100.0, 1);
 
         boolean result = cart.removeItem("T-Shirt");
 
@@ -27,20 +27,19 @@ class ShoppingCartTest {
     void getTotalPrice_returnsSumOfPrices() {
         ShoppingCart cart = new ShoppingCart();
 
-        cart.addItem("T-Shirt", 129.0, 2);
-        cart.addItem("Jeans", 299, 1);
+        cart.addItem("T-Shirt", 100.0, 2);
+        cart.addItem("Jeans", 300, 1);
 
-        assertEquals(557, cart.getTotalPrice());
+        assertEquals(500, cart.getTotalPrice());
     }
     @Test
     void updateQuantity_returnsTrue_andUpdatesTotalPrice() {
         ShoppingCart cart = new ShoppingCart();
-        cart.addItem("T-Shirt", 129, 1);
+        cart.addItem("T-Shirt", 100, 1);
 
         boolean result = cart.updateQuantity("T-Shirt", 3);
-
         assertTrue(result);
-        assertEquals(387.0, cart.getTotalPrice());
+        assertEquals(300.0, cart.getTotalPrice());
     }
     @Test
     void applyDiscount_returnsTrue_andReducesTotal() {

@@ -4,29 +4,35 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ShoppingCart {
-    private List<String> items = new ArrayList<>();
+    private List<Item> items = new ArrayList<>();
     private double totalPrice;
-    private double tshirtPrice = 129.0;
+    private double tshirtPrice = 100.0;
     private double discount = 0.0;
 
     public boolean addItem(String name, double price, int quantity) {
-        items.add(name);
-        totalPrice += price*quantity;
+        items.add(new Item(name, price, quantity));
         return true;
     }
 
     public boolean removeItem(String name) {
-        return items.remove(name);
+        return items.removeIf(item -> item.getName().equals(name));
     }
     public double getTotalPrice() {
+        totalPrice = 0.0;
+        for(Item item : items) {
+            totalPrice += item.getPrice() * item.getQuantity();
+        }
         return totalPrice * (1 - discount);
     }
     public boolean updateQuantity(String name, int quantity) {
-        if (name.equals("T-Shirt")) {
-            totalPrice = tshirtPrice * quantity;
-            return true;
+        boolean changedQty = false;
+         for(Item item : items) {
+             if(item.getName().equals(name)) {
+                 changedQty = true;
+                 item.setQuantity(quantity);
+             }
         }
-        return false;
+        return changedQty;
     }
     public boolean applyDiscount(double discount) {
         if (discount < 0 || discount > 1) {
