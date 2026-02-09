@@ -32,5 +32,15 @@ class ShoppingCartTest {
 
         assertEquals(557, cart.getTotalPrice());
     }
+    @Test
+    void updateQuantity_returnsTrue_andUpdatesTotalPrice() {
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("T-Shirt", 129, 1);
+
+        boolean result = cart.updateQuantity("T-Shirt", 3);
+
+        assertTrue(result);
+        assertEquals(387.0, cart.getTotalPrice());
+    }
 
 }
