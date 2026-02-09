@@ -8,6 +8,9 @@ public class ShoppingCart {
     private double discount = 0.0;
 
     public boolean addItem(String name, double price, int quantity) {
+        if (name == null || price < 0 || quantity <=0) {
+            return false;
+        }
         items.add(new Item(name, price, quantity));
         return true;
     }
