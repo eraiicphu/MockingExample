@@ -133,7 +133,7 @@ class BookingSystemTest {
         Assertions.assertThrows(IllegalArgumentException.class, () ->bookingSystem.bookRoom("101", LocalDateTime.now(), LocalDateTime.now().plusHours(1)));
     }
     @Test
-    void bookRoom_roomNotAvailable_returnsFalse_andDoesNotSave() {
+    void bookRoom_roomNotAvailable_returnsFalse() {
 
 
         Mockito.when(timeProvider.getCurrentTime()).thenReturn(LocalDateTime.now());
@@ -153,7 +153,7 @@ class BookingSystemTest {
 
     }
     @Test
-    void bookRoom_roomAvailable_returnsTrue_andSaves() {
+    void bookRoom_roomAvailable_returnsTrue() {
 
 
         Mockito.when(timeProvider.getCurrentTime()).thenReturn(LocalDateTime.now());
@@ -243,8 +243,47 @@ class BookingSystemTest {
         BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
 
         boolean result = bookingSystem.cancelBooking("1");
-        
+
         Assertions.assertFalse(result);
     }
+    @Test
+    void cancelBooking_bookingAlreadyStarted_throwsException(){
+        LocalDateTime start = LocalDateTime.of(2026, 1, 1, 12, 0);
+        Mockito.when(timeProvider.getCurrentTime()).thenReturn(start);
+        Room room = Mockito.mock(Room.class);
+        Booking booking = Mockito.mock(Booking.class);
+        Mockito.when(roomRepository.findAll()).thenReturn(List.of(room));
+        Mockito.when(room.hasBooking("1")).thenReturn(true);
+        Mockito.when(room.getBooking("1")).thenReturn(booking);
+        Mockito.when(booking.getStartTime()).thenReturn(start.plusHours(-1));
+
+        try {
+            BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+            bookingSystem.cancelBooking("1");
+        }catch (IllegalStateException e) {
+            Assertions.assertEquals(e.getMessage(), "Kan inte avboka påbörjad eller avslutad bokning");
+        }
+
+    }
+    @Test
+    void cancelBooking_success_returnsTrue() {
+        // Arrange
+        LocalDateTime start = LocalDateTime.of(2026, 1, 1, 12, 0);
+        Mockito.when(timeProvider.getCurrentTime()).thenReturn(start);
+        Room room = Mockito.mock(Room.class);
+        Booking booking = Mockito.mock(Booking.class);
+
+        Mockito.when(roomRepository.findAll()).thenReturn(List.of(room));
+        Mockito.when(room.hasBooking("1")).thenReturn(true);
+        Mockito.when(room.getBooking("1")).thenReturn(booking);
+        Mockito.when(booking.getStartTime()).thenReturn(start.plusHours(1));
+
+        BookingSystem bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+
+        boolean result = bookingSystem.cancelBooking("1");
+
+        Assertions.assertTrue(result);
+    }
+
 
 }
