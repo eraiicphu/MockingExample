@@ -14,4 +14,14 @@ class ShoppingCartTest {
         assertTrue(result);
     }
 
+    @Test
+    void removeItem_returnsTrue_whenItemExists() {
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("T-Shirt", 129.0, 1);
+
+        boolean result = cart.removeItem("T-Shirt");
+
+        assertTrue(result);
+    }
+
 }
